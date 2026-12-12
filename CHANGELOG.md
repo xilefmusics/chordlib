@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [0.20.0] — Automated crates.io publishing
+
+### 🛠️ Other
+
+- **Crates.io publishing** — Publish releases automatically after the GitHub
+  release is published and all CI checks pass.
+- **Release version check** — Confirm the release tag matches the package
+  version before publishing. (#84)
+
+---
+
 ## [0.19.0] — Song outline API
 
 ### ✨ Features
@@ -364,6 +375,7 @@ The internal song model is used by some users for storage (e.g. JSON in a DB). S
 
 See git history or tags for earlier releases.
 
+[0.20.0]: https://github.com/xilefmusics/chordlib/releases/tag/0.20.0
 [0.19.0]: https://github.com/xilefmusics/chordlib/releases/tag/0.19.0
 [0.18.3]: https://github.com/xilefmusics/chordlib/releases/tag/0.18.3
 [0.18.2]: https://github.com/xilefmusics/chordlib/releases/tag/0.18.2
