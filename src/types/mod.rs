@@ -14,4 +14,4 @@ pub use line::Line;
 pub use part::Part;
 pub use section::Section;
 pub use song::{Song, chord_duration_to_layout_milliclicks};
-pub use song_flow_item::SongFlowItem;
+pub use song_flow_item::{SongFlowItem, SongOutlineItem};
