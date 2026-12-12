@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::Error;
 
-use super::{Line, Section, SimpleChord, SongFlowItem};
+use super::{Line, Section, SimpleChord, SongFlowItem, SongOutlineItem};
 
 #[derive(Debug, Default, PartialEq, Eq, Serialize, Deserialize, Clone)]
 pub struct Song {
@@ -166,6 +166,36 @@ impl Song {
         }
 
         flow
+    }
+
+    /// Ordered outline with each section's total chord duration in meter beats.
+    pub fn outline(&self) -> Vec<SongOutlineItem> {
+        let mut resolver = SectionNameResolver::new(self);
+        self.sections
+            .iter()
+            .map(|section| {
+                let resolution = resolver.resolve(section);
+                SongOutlineItem {
+                    title: resolution.title,
+                    occurrence_index: resolution.occurrence_index,
+                    repeats: section.repeat_count.max(1),
+                    beats: self.section_beats(section),
+                }
+            })
+            .collect()
+    }
+
+    fn section_beats(&self, section: &Section) -> f64 {
+        let default_duration = u64::from(self.beats_per_bar()) * 1000;
+        let duration_millibeats = section
+            .lines
+            .iter()
+            .flat_map(|line| line.parts.iter())
+            .filter_map(|part| part.chord.as_ref())
+            .map(|chord| chord.get_duration().map_or(default_duration, u64::from))
+            .fold(0_u64, u64::saturating_add)
+            .saturating_mul(u64::from(section.repeat_count.max(1)));
+        duration_millibeats as f64 / 1000.0
     }
 
     fn sections_for_flow(&self, flow: &[SongFlowItem]) -> Result<Vec<Section>, Error> {
@@ -502,6 +532,47 @@ mod tests {
     fn flow_items_returns_empty_for_song_without_sections() {
         let song = Song::default();
         assert!(song.flow_items().is_empty());
+    }
+
+    #[test]
+    fn outline_uses_chord_durations_and_includes_repeats() {
+        let song = Song {
+            time: Some((4, 4)),
+            sections: vec![
+                section_with_repeat(
+                    "Verse",
+                    vec![
+                        Line::new(vec![chord_part("C:2", ""), chord_part("G:2", "")]),
+                        Line::new(vec![chord_part("D:1.5", ""), chord_part("Am:2.5", "")]),
+                    ],
+                    2,
+                ),
+                section("Chorus", vec![Line::new(vec![chord_part("F", "")])]),
+            ],
+            ..Song::default()
+        };
+
+        let outline = song.outline();
+        assert_eq!(outline.len(), 2);
+        assert_eq!(outline[0].title, "Verse");
+        assert_eq!(outline[0].repeats, 2);
+        assert_eq!(outline[0].beats, 16.0);
+        assert_eq!(outline[1].title, "Chorus");
+        assert_eq!(outline[1].beats, 4.0);
+    }
+
+    #[test]
+    fn outline_uses_notated_beats_in_compound_meter() {
+        let song = Song {
+            time: Some((6, 8)),
+            sections: vec![section(
+                "Verse",
+                vec![Line::new(vec![chord_part("C:6", "")])],
+            )],
+            ..Song::default()
+        };
+
+        assert_eq!(song.outline()[0].beats, 6.0);
     }
 
     #[test]
