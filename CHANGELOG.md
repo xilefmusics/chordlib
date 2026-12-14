@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [0.20.1] — Dependency updates and JSON parsing fixes
+
+### 🐛 Fixes
+
+- **JSON parsing security** — Upgrade `serde_json` to 1.0.157 to address
+  vulnerabilities in stack-depth handling and map deserialization.
+
+### 🛠️ Other
+
+- **Dependency updates** — Refresh direct Rust dependencies and remove the
+  unused `lazy_static` dependency.
+
+---
+
 ## [0.20.0] — Automated crates.io publishing
 
 ### 🛠️ Other
@@ -375,6 +389,7 @@ The internal song model is used by some users for storage (e.g. JSON in a DB). S
 
 See git history or tags for earlier releases.
 
+[0.20.1]: https://github.com/xilefmusics/chordlib/releases/tag/0.20.1
 [0.20.0]: https://github.com/xilefmusics/chordlib/releases/tag/0.20.0
 [0.19.0]: https://github.com/xilefmusics/chordlib/releases/tag/0.19.0
 [0.18.3]: https://github.com/xilefmusics/chordlib/releases/tag/0.18.3
